@@ -160,3 +160,5 @@ input[type=text]:focus { border-color: var(--spark); outline: none; }
 .lose { color: var(--muted); }
 .log { padding-left: 22px; display: grid; gap: 4px; color: var(--muted); }
 .log li:first-child { color: var(--ink); }
+.foot { margin-top: 22px; font-size: 13px; color: var(--muted); text-align: center; }
+.foot a { color: var(--muted); }
