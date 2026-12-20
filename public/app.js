@@ -163,7 +163,7 @@
       </form>
       ${s?.code && s.code !== PATH_CODE ? `<button class="resume" data-act="resume">Reprendre la partie <b>${esc(s.code)}</b></button>` : ''}
       ${rulesBlock()}
-      <p class="foot">Projet personnel, gratuit et non commercial, sans lien avec un éditeur de jeux. <a href="#" data-cookies>Cookies</a></p>
+      <p class="foot"><a href="https://mechecourte.onrender.com/regles/">Règles complètes</a> · <a href="https://mechecourte.onrender.com/faq/">Questions</a><br>Projet personnel, gratuit et non commercial, sans lien avec un éditeur de jeux. <a href="#" data-cookies>Cookies</a></p>
     </section>`;
   }
 
