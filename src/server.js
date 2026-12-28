@@ -29,6 +29,12 @@ function createApp({ logger = createLogger({ level: process.env.LOG_LEVEL || 'in
   const app = express();
   app.disable('x-powered-by');
 
+  // Hub Salon des Jeux : présence et parties publiques ouvertes, sans donnée personnelle.
+  // CORS ouvert : lecture seule, pensée pour être affichée depuis le hub.
+  app.get('/api/public-status', (req, res) => {
+    res.set({ 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    res.json(api ? api.status() : service.publicStatus(0));
+  });
   app.get('/healthz', (req, res) => {
     res.json({ ok: true, uptimeSec: Math.round((Date.now() - startedAt) / 1000), ...service.stats(), counters: metrics.snapshot() });
   });

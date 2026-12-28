@@ -13,6 +13,27 @@ function name(v) {
   return v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
 }
 
+// Pseudo en partie publique (inconnus) : plus strict qu'entre amis.
+// Pas de lien, pas de contact, pas d'insulte ni d'usurpation (admin, le jeu, le hub).
+const BANNED = ['merde', 'putain', 'connard', 'connasse', 'salope', 'encule', 'nique', 'bite', 'couille',
+  'fuck', 'shit', 'bitch', 'asshole', 'nigger', 'nigga', 'negre', 'tapette', 'nazi', 'hitler',
+  'admin', 'moderateur', 'salondesjeux', 'mechecourte'];
+function publicName(v) {
+  const n = name(v);
+  if (!n) return '';
+  const flat = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[013457]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' }[c]))
+    .replace(/[^a-z]/g, '');
+  const rejected = n.length < 2
+    || /https?:|www\.|@|\S+\.(com|fr|net|org|io|gg|xyz|info|live|tv)\b/i.test(n)
+    || (n.match(/\d/g) || []).length >= 8
+    || /(.)\1{4,}/.test(n)
+    || !/[a-zà-ÿ]/i.test(n)
+    || BANNED.some((w) => flat.includes(w));
+  if (rejected) throw new GameError('NAME_REJECTED', 'Choisis un autre pseudo pour la partie publique.');
+  return n;
+}
+
 function code(v) {
   const s = typeof v === 'string' ? v.trim().toUpperCase() : '';
   if (!/^[A-Z]{4}$/.test(s)) throw new GameError('ROOM_NOT_FOUND', 'Code de partie invalide.');
@@ -36,4 +57,4 @@ function announce(v) {
   return { defuse: v.defuse, bomb: v.bomb };
 }
 
-module.exports = { name, code, token, playerId, index, announce };
+module.exports = { name, publicName, code, token, playerId, index, announce };

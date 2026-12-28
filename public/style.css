@@ -175,3 +175,11 @@ input[type=text]:focus { border-color: var(--spark); outline: none; }
 .hub-footer { max-width: 560px; margin: 0 auto; padding: 0 16px 28px; text-align: center; }
 .hub-footer a { color: inherit; opacity: .65; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .hub-footer a:hover, .hub-footer a:focus-visible { opacity: 1; }
+
+/* Partie publique : bouton principal, présence en ligne, liste des salons ouverts. */
+.btn.public { min-height: 64px; font-size: 21px; border-radius: 14px; box-shadow: 0 6px 24px rgba(255, 138, 61, .35); }
+.presence { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 15px; }
+.public-list { list-style: none; padding: 0; display: grid; gap: 6px; }
+.public-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border-radius: 12px; padding: 8px 12px; min-height: 52px; flex-wrap: wrap; }
+.countdown { text-align: center; font-size: 18px; background: var(--panel); border: 1.5px solid var(--spark); border-radius: 14px; padding: 14px; }
+.countdown b { color: var(--spark); }

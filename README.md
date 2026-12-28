@@ -1,6 +1,6 @@
 # Mèche Courte
 
-Jeu de bluff à équipes secrètes, de 4 à 8 joueurs : **Démineurs** contre **Saboteurs**. Chacun sur son téléphone, on rejoint avec un lien ou un code à 4 lettres, sans compte.
+Jeu de bluff à équipes secrètes, de 4 à 8 joueurs : **Démineurs** contre **Saboteurs**. Chacun sur son téléphone, sans compte : **partie publique** (matchmaking automatique vers le salon ouvert le plus rempli, démarrage auto dès 4 joueurs après un court compte à rebours, tout de suite à 8) ou **partie privée** entre amis avec un lien ou un code à 4 lettres.
 
 - Chacun reçoit en secret un camp et 5 câbles : il en connaît le contenu (sécurisés, désamorçages, peut-être la bombe) mais pas l'ordre.
 - On annonce son jeu (on a le droit de mentir).
@@ -32,6 +32,8 @@ npm test       # règles + partie complète à 4 clients
 
 Offre gratuite : le serveur s'endort après 15 min sans visite (premier chargement ~50 s) et une partie en cours est perdue s'il redémarre.
 
+`GET /api/public-status` (CORS `*`, lecture seule) renvoie le même état public pour le hub du Salon des Jeux. Un salon public déserté est supprimé après 60 s sans personne de connecté (reconnexion possible pendant ce délai) ; après une partie publique, retour automatique au salon au bout de 20 s.
+
 ## Architecture
 
 Monolithe modulaire, état en mémoire, même socle que Minuit au Village et Fil Rouge.
@@ -53,10 +55,12 @@ Chaque événement répond `{ ok: true, ... }` ou `{ ok: false, error: { code, m
 
 | Événement | Données |
 |---|---|
-| `room:create` / `room:join` / `room:leave` | `{ name }` / `{ code, name, token? }` / – |
+| `room:public` | `{ name, code?, token? }` matchmaking public (pseudo filtré, reconnexion par token) |
+| `public:list` + push `public:status` | `{ online, waiting, publicRooms: [{ code, players, min, max }] }`, sans donnée perso |
+| `room:create` / `room:join` / `room:leave` | `{ name }` / `{ code, name, token? }` / – (privé, inchangé) |
 | `lobby:kick` (hôte) | `{ playerId }` |
 | `game:start` / `game:reset` / `scores:reset` (hôte) | – |
 | `game:announce` | `{ announce: { defuse, bomb } }` |
 | `game:cut` (porteur de la pince) | `{ target, index }` |
 
-Codes d'erreur : `ROOM_NOT_FOUND`, `NAME_REQUIRED`, `NAME_TAKEN`, `ROOM_FULL`, `NOT_HOST`, `NOT_IN_ROOM`, `NOT_PLAYING`, `NOT_ENOUGH_PLAYERS`, `BAD_PLAYER_COUNT`, `BAD_PHASE`, `NOT_YOUR_TURN`, `INVALID_MOVE`, `INVALID_INPUT`, `INTERNAL`.
+Codes d'erreur : `ROOM_NOT_FOUND`, `NAME_REQUIRED`, `NAME_TAKEN`, `NAME_REJECTED` (pseudo public), `PUBLIC_ROOM`, `RATE_LIMITED`, `ROOM_FULL`, `NOT_HOST`, `NOT_IN_ROOM`, `NOT_PLAYING`, `NOT_ENOUGH_PLAYERS`, `BAD_PLAYER_COUNT`, `BAD_PHASE`, `NOT_YOUR_TURN`, `INVALID_MOVE`, `INVALID_INPUT`, `INTERNAL`.
